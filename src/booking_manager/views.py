@@ -1,14 +1,13 @@
 """
 Представления сервиса бронирования.
+
 Каждое представление принимает HttpRequest и возвращает HttpResponse.
 """
 
 from django.db.models.query import Prefetch
-from django.shortcuts import get_object_or_404, render, redirect
-from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, render
 
 from account.models import Barber
-from booking_manager.forms import BookingForm
 from booking_manager.models import Booking, Comment, ProductBooking
 
 from .data import SERVICES
@@ -38,13 +37,12 @@ def booking_list(request):
     return render(request, "booking_manager/bookings.html", {"bookings": bookings})
 
 
-@login_required
 def booking_new(request):
     """Страница создания нового бронирования."""
-    if not accounts.user:
-        hasattr(Client, {booking_manager: home})
-    form = BookingForm()
-    return render(request, "booking_manager/booking_new.html", {"form": form})
+    return render(
+        request,
+        "booking_manager/booking_new.html",
+    )
 
 
 def booking_detail(request, pk):

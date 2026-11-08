@@ -24,8 +24,6 @@ env = environ.Env(DEBUG=(bool, False), ALLOWED_HOSTS=(list, ["localhost", "127.0
 
 environ.Env.read_env(ROOT_DIR / ".env")
 
-LOGIN_REDIRECT_URL = "/"
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
@@ -53,9 +51,9 @@ INSTALLED_APPS = [
     "django.contrib.postgres",
     # custom_app
     "booking_manager",
-    "account",
     # добавлено сторонее расширение django extensions
     "django_extensions",
+    "account",
 ]
 
 MIDDLEWARE = [
