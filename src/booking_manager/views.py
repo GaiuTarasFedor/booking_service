@@ -8,6 +8,7 @@ from django.db.models.query import Prefetch
 from django.shortcuts import get_object_or_404, render
 
 from account.models import Barber
+from booking_manager.forms import BookingForm
 from booking_manager.models import Booking, Comment, ProductBooking
 
 from .data import SERVICES
@@ -39,9 +40,11 @@ def booking_list(request):
 
 def booking_new(request):
     """Страница создания нового бронирования."""
+    form = BookingForm()
     return render(
         request,
         "booking_manager/booking_new.html",
+        {"form": form},
     )
 
 

@@ -7,23 +7,9 @@
 <div class="container">
     <div class="row">
        <div class="col-md-8">
-           <form>
-                <div class="mb-3">
-                    <label class="form-label">Client name</label>
-                    <input type="text" class="form-control" placeholder="Enter client name">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Service</label>
-                    <input type="text" class="form-control" placeholder="Enter service name">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Date</label>
-                    <input type="text" class="form-control" placeholder="Enter date">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Time</label>
-                    <input type="text" class="form-control" placeholder="Enter time">
-                </div>
+            <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
                     <button type="submit" class="btn btn-primary">Book</button>
            </form>
        </div>
