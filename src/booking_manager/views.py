@@ -5,7 +5,7 @@
 """
 
 from django.db.models.query import Prefetch
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from account.models import Barber
 from booking_manager.forms import BookingForm
@@ -40,7 +40,19 @@ def booking_list(request):
 
 def booking_new(request):
     """Страница создания нового бронирования."""
-    form = BookingForm()
+    # if this is a POST request we need to process the form data
+    if request.method == "POST":
+        # create a form instance and populate it with data from the request:
+        form = BookingForm(request.POST)
+        # check whether it's valid:
+        if form.is_valid():
+            booking = form.save(commit=False)
+            booking.barbershop = booking.barber.barbershop
+            booking.save()
+            return redirect("booking_manager:bookings")
+    # if a GET (or any other method) we'll create a blank form
+    else:
+        form = BookingForm()
     return render(
         request,
         "booking_manager/booking_new.html",

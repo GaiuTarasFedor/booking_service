@@ -29,4 +29,4 @@ class BookingForm(forms.ModelForm):
 
     class Meta:
         model = Booking
-        fields = ["name", "visit_time", "booking_service", "barber"]
+        fields = ["name", "visit_time", "booking_service", "barber", "client"]
