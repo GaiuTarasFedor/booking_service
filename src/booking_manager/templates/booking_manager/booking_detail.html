@@ -20,8 +20,16 @@
                     <h5 class="card-title">{{ item.product.name }} - {{ item.quantity }}</h5>
                 {% empty %}
                     <h5 class="card-title">Товары в бронирование не добавлены.</h5>  
-                {% endfor %}      
-                
+                {% endfor %}
+                {% if booking.comment %}
+                    <p>{{ booking.comment.text }} — оценка {{ booking.comment.rating }}</p>
+                {% else %}
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit" class="btn btn-primary">Отправить</button>
+                    </form>
+                {% endif %}
         </div>
     </div>
 {% endblock %}

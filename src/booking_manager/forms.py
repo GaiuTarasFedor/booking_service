@@ -1,6 +1,5 @@
 from django import forms
 
-from account.models import Barber
 from booking_manager.models import Booking
 
 
@@ -14,7 +13,6 @@ class CommentForm(forms.Form):
         min_value=1,
         max_value=5,
     )
-    barber = forms.ModelChoiceField(label="Барбер", queryset=Barber.objects.all())
 
 
 class BookingForm(forms.ModelForm):

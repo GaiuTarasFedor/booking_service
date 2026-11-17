@@ -4,11 +4,12 @@
 Каждое представление принимает HttpRequest и возвращает HttpResponse.
 """
 
+from django.contrib.auth.decorators import login_required
 from django.db.models.query import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 
 from account.models import Barber
-from booking_manager.forms import BookingForm
+from booking_manager.forms import BookingForm, CommentForm
 from booking_manager.models import Booking, Comment, ProductBooking
 
 from .data import SERVICES
@@ -38,8 +39,11 @@ def booking_list(request):
     return render(request, "booking_manager/bookings.html", {"bookings": bookings})
 
 
+@login_required
 def booking_new(request):
     """Страница создания нового бронирования."""
+    if not hasattr(request.user, "client"):
+        return redirect("booking_manager:home")
     # if this is a POST request we need to process the form data
     if request.method == "POST":
         # create a form instance and populate it with data from the request:
@@ -60,8 +64,12 @@ def booking_new(request):
     )
 
 
+@login_required
 def booking_detail(request, pk):
     """Страница с деталями бронирования."""
+    if not hasattr(request.user, "client"):
+        return redirect("booking_manager:home")
+    # if this is a POST request we need to process the form data
     booking = get_object_or_404(
         Booking.objects.select_related(
             "client__user", "barber__user", "booking_service"
@@ -70,4 +78,23 @@ def booking_detail(request, pk):
         ),
         pk=pk,
     )
-    return render(request, "booking_manager/booking_detail.html", {"booking": booking})
+    if request.method == "POST":
+        if hasattr(booking, "comment"):
+            return redirect("booking_manager:booking_detail", pk=booking.pk)
+        # create a form instance and populate it with data from the request:
+        form = CommentForm(request.POST)
+        # check whether it's valid:
+        if form.is_valid():
+            Comment.objects.create(
+                booking=booking,
+                text=form.cleaned_data["text"],
+                client=request.user.client,
+                rating=form.cleaned_data["rating"],
+                barber=booking.barber,
+            )
+            return redirect("booking_manager:booking_detail", pk=booking.pk)
+    else:
+        form = CommentForm()
+    return render(
+        request, "booking_manager/booking_detail.html", {"booking": booking, "form": form}
+    )
