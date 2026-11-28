@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django import forms
+from django.utils import timezone
 
 from booking_manager.models import Booking
 
@@ -24,6 +27,35 @@ class BookingForm(forms.ModelForm):
             format="%Y-%m-%dT%H:%M",
         ),
     )
+
+    def clean_visit_time(self):
+        visit_time = self.cleaned_data.get("visit_time")
+        if visit_time < timezone.now():
+            raise forms.ValidationError("Время визита не может быть в прошлом.")
+        return visit_time
+
+    def clean(self):
+        cleaned_data = super().clean()
+        visit_time = cleaned_data.get("visit_time")
+        barber = cleaned_data.get("barber")
+        booking_service = cleaned_data.get("booking_service")
+        if barber and visit_time and booking_service:
+            if booking_service.duration_minutes is None:
+                raise forms.ValidationError("Длительность услуги не указана.")
+            new_end = visit_time + timedelta(minutes=booking_service.duration_minutes)
+            bookings = Booking.objects.filter(barber=barber, is_active=True).select_related(
+                "booking_service"
+            )
+            for booking in bookings:
+                if booking.booking_service.duration_minutes is None or booking.visit_time is None:
+                    continue
+                existing_start = booking.visit_time
+                existing_end = booking.visit_time + timedelta(
+                    minutes=booking.booking_service.duration_minutes
+                )
+                if visit_time < existing_end and existing_start < new_end:
+                    raise forms.ValidationError("Время визита уже занято.")
+        return cleaned_data
 
     class Meta:
         model = Booking
