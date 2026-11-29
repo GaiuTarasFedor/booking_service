@@ -2,6 +2,8 @@
 
 {% block title %}Booking detail{% endblock %}
 
+{% load crispy_forms_tags %}
+
 {% block content %}
     <h2>Детали бронирования.</h2>
     <div class="card">
@@ -26,7 +28,7 @@
                 {% else %}
                     <form method="post">
                         {% csrf_token %}
-                        {{ form.as_p }}
+                        {{ form|crispy }}
                         <button type="submit" class="btn btn-primary">Отправить</button>
                     </form>
                 {% endif %}

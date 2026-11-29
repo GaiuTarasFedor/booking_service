@@ -52,6 +52,7 @@ def booking_new(request):
         if form.is_valid():
             booking = form.save(commit=False)
             booking.barbershop = booking.barber.barbershop
+            booking.client = request.user.client
             booking.save()
             return redirect("booking_manager:bookings")
     # if a GET (or any other method) we'll create a blank form

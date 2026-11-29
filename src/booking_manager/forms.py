@@ -3,7 +3,7 @@ from datetime import timedelta
 from django import forms
 from django.utils import timezone
 
-from booking_manager.models import Booking
+from booking_manager.models import Booking, BookingService
 
 
 class CommentForm(forms.Form):
@@ -59,4 +59,24 @@ class BookingForm(forms.ModelForm):
 
     class Meta:
         model = Booking
-        fields = ["name", "visit_time", "booking_service", "barber", "client"]
+        fields = ["name", "visit_time", "booking_service", "barber"]
+
+
+class BookingServiceForm(forms.ModelForm):
+    duration_minutes = forms.IntegerField(
+        label="Продолжительность (минуты)",
+        required=True,
+        min_value=1,
+        error_messages={"required": "Поле обязательно для заполнения."},
+    )
+
+    def clean_price(self):
+        price = self.cleaned_data.get("price")
+        if price is None or price <= 0:
+            raise forms.ValidationError("Цена должна быть положительным числом.")
+        return price
+
+    class Meta:
+        model = BookingService
+        fields = ["name", "category", "price", "duration_minutes", "is_active", "description"]
+        widgets = {"description": forms.Textarea(attrs={"cols": 40, "rows": 10})}

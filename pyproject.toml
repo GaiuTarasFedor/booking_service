@@ -15,6 +15,8 @@ dependencies = [
     "faker (>=40.43.0,<41.0.0)",
     "django-debug-toolbar (>=8.0.0,<9.0.0)",
     "ruff (>=0.17.1,<0.18.0)",
+    "django-crispy-forms (>=2.7,<3.0)",
+    "crispy-bootstrap5 (>=2026.9,<2027.0)",
 ]
 
 [tool.poetry]
