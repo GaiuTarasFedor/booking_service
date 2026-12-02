@@ -24,6 +24,9 @@ env = environ.Env(DEBUG=(bool, False), ALLOWED_HOSTS=(list, ["localhost", "127.0
 
 environ.Env.read_env(ROOT_DIR / ".env")
 
+LOGIN_REDIRECT_URL = "booking_manager:home"
+LOGOUT_REDIRECT_URL = "booking_manager:home"
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
@@ -45,6 +48,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "crispy_forms",
+    "crispy_bootstrap5",
     # добавлен debug_toolbar (hw5)
     "debug_toolbar",
     # PostgreSQL-специфичные фичи: полнотекстовый поиск, ArrayField.
@@ -83,6 +88,9 @@ TEMPLATES = [
         },
     },
 ]
+
+CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
+CRISPY_TEMPLATE_PACK = "bootstrap5"
 
 WSGI_APPLICATION = "core.wsgi.application"
 

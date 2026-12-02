@@ -44,7 +44,7 @@ class Booking(BaseModel):
     )
 
     barbershop = models.ForeignKey(
-        to="BarberShop",
+        to="Barbershop",
         verbose_name="Офис",
         on_delete=models.CASCADE,
         related_name="bookings",

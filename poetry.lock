@@ -46,6 +46,22 @@ files = [
 ]
 
 [[package]]
+name = "crispy-bootstrap5"
+version = "2026.9"
+description = "Bootstrap5 template pack for django-crispy-forms"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "crispy_bootstrap5-2026.9-py3-none-any.whl", hash = "sha256:b65409c50f5b71383770075e6cbb8335405efa1487f874ff6be6f2f6953b041c"},
+    {file = "crispy_bootstrap5-2026.9.tar.gz", hash = "sha256:e574e6e910e97f5a32f5a18cc632d8bfd71cc4cb0f8fdd531e15f8618af2488b"},
+]
+
+[package.dependencies]
+django = ">=5.2"
+django-crispy-forms = ">=2.3"
+
+[[package]]
 name = "django"
 version = "6.1.1"
 description = "A high-level Python web framework that encourages rapid development and clean, pragmatic design."
@@ -65,6 +81,21 @@ tzdata = {version = "*", markers = "sys_platform == \"win32\""}
 [package.extras]
 argon2 = ["argon2-cffi (>=23.1.0)"]
 bcrypt = ["bcrypt (>=4.1.1)"]
+
+[[package]]
+name = "django-crispy-forms"
+version = "2.7"
+description = "Best way to have Django DRY forms"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "django_crispy_forms-2.7-py3-none-any.whl", hash = "sha256:42a7ecb05ac3fd050d006dfe7aeceb7f318c30e5b5124ff619e2be252f36f096"},
+    {file = "django_crispy_forms-2.7.tar.gz", hash = "sha256:4c59bed60417375cba26cebb2c67ab350b655934670270b1c89dbcd7e60f1b4c"},
+]
+
+[package.dependencies]
+django = ">=5.2"
 
 [[package]]
 name = "django-debug-toolbar"
@@ -594,4 +625,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<4"
-content-hash = "b00f6f606fefef980191006c4d0d84db93edf1fc7c364be813590ebd8eaa8c01"
+content-hash = "9882a736160304a3cc9643004dc237840846357cc93cc1627aa4c2071b5cc583"
