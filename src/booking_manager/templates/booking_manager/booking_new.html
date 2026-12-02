@@ -11,9 +11,13 @@
     <div class="row">
        <div class="col-md-8">
             <form method="post">
-                    {% csrf_token %}
-                    {{ form|crispy }}
-                    <button type="submit" class="btn btn-primary">Book</button>
+                {% csrf_token %}
+                {{ form|crispy }}
+                {{ formset.management_form }}
+                {% for product_form in formset %}
+                    {{ product_form|crispy }}
+                {% endfor %}
+                <button type="submit" class="btn btn-primary">Book</button>
            </form>
        </div>
        <div class="col-md-4">

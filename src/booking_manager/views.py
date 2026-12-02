@@ -9,7 +9,7 @@ from django.db.models.query import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 
 from account.models import Barber
-from booking_manager.forms import BookingForm, CommentForm
+from booking_manager.forms import BookingForm, CommentForm, ProductBookingFormSet
 from booking_manager.models import Booking, Comment, ProductBooking
 
 from .data import SERVICES
@@ -48,20 +48,27 @@ def booking_new(request):
     if request.method == "POST":
         # create a form instance and populate it with data from the request:
         form = BookingForm(request.POST)
+        formset = ProductBookingFormSet(request.POST)
         # check whether it's valid:
-        if form.is_valid():
+        if form.is_valid() and formset.is_valid():
             booking = form.save(commit=False)
             booking.barbershop = booking.barber.barbershop
             booking.client = request.user.client
             booking.save()
+            formset.instance = booking
+            objects = formset.save(commit=False)
+            for obj in objects:
+                obj.total_price = obj.product.price * obj.quantity
+                obj.save()
             return redirect("booking_manager:bookings")
     # if a GET (or any other method) we'll create a blank form
     else:
         form = BookingForm()
+        formset = ProductBookingFormSet()
     return render(
         request,
         "booking_manager/booking_new.html",
-        {"form": form},
+        {"form": form, "formset": formset},
     )
 
 

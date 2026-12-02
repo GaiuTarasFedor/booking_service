@@ -25,6 +25,7 @@ env = environ.Env(DEBUG=(bool, False), ALLOWED_HOSTS=(list, ["localhost", "127.0
 environ.Env.read_env(ROOT_DIR / ".env")
 
 LOGIN_REDIRECT_URL = "booking_manager:home"
+LOGOUT_REDIRECT_URL = "booking_manager:home"
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/

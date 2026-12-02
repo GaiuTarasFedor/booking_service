@@ -1,6 +1,30 @@
-# Booking service — ДЗ №6 «Административная панель Django»
+# Booking service — ДЗ №7 «Формы Django»
 
-Учебный проект на Django: сервис барбершопа. В ветке `dev_1` последовательно сделаны ДЗ №4–№6.
+Учебный проект на Django: сервис барбершопа. В ветке `dev_1` последовательно сделаны ДЗ №4–№7.
+
+Что добавлено в ДЗ №7:
+
+- `CommentForm` — форма отзыва без привязки к модели (поля `text` и `rating`), используется на
+  странице детали брони. `text` выводится через `Textarea`, `rating` ограничен значениями 1–5.
+- `BookingForm` — `ModelForm` для `Booking` (поля `name`, `visit_time`, `booking_service`,
+  `barber`). Клиент определяется автоматически по авторизованному пользователю, а не выбирается
+  в форме. Страница `/bookings/new/` обрабатывает GET и POST.
+- Валидация брони: время визита не может быть в прошлом; нельзя записаться к барберу на время,
+  занятое другим активным бронированием. Пересечение проверяется по интервалам с учётом
+  длительности услуги.
+- `BookingServiceForm` — `ModelForm` для `BookingService` (`name`, `category`, `description`,
+  `price`, `duration_minutes`, `is_active`); `description` через `Textarea`. Валидация запрещает
+  нулевую или отрицательную цену и длительность.
+- Подключены `django-crispy-forms` и `crispy-bootstrap5`: формы оформлены через `{{ form|crispy }}`,
+  во всех POST-формах есть `{% csrf_token %}`.
+- Товары в бронировании (пункт 6*): `ProductBookingForm` (`ModelForm` для `ProductBooking`, поля
+  `product` и `quantity`) и `ProductBookingFormSet` на `inlineformset_factory`. Выбор товаров
+  встроен прямо в страницу новой брони — бронь и товары сохраняются одним запросом. Для каждой
+  строки товара через `save(commit=False)` рассчитывается `total_price` (цена товара, умноженная
+  на количество). Валидация: количество положительное и не превышает остаток на складе; товар с
+  неизвестным остатком (`amount=None`) к заказу недоступен.
+- Кнопка выхода в навбаре: POST-форма на `{% url 'logout' %}` с `{% csrf_token %}`. После выхода
+  сессия сбрасывается, пользователя перенаправляет на главную (`LOGOUT_REDIRECT_URL`).
 
 Что добавлено в ДЗ №6:
 
@@ -42,6 +66,8 @@ src/
     booking_manager/          — Barbershop, Booking, BookingService, Product,
                                 ProductBooking, Comment, Promotion
                                 managers.py  — BookingManager.upcoming_active()
+                                forms.py  — CommentForm, BookingForm, BookingServiceForm,
+                                            ProductBookingForm, ProductBookingFormSet
                                 management/commands/  — seed_hw4, report_state, hw4_queries,
                                                         generate_user, generate_barbershops,
                                                         generate_booking_services,
@@ -164,7 +190,8 @@ src/
 | `/specialists/` | барберы: имя, опыт, отзывы с авторами | `select_related("user")` + `Prefetch("comments", queryset=Comment.objects.select_related("client__user"))` |
 | `/bookings/` | брони: клиент, барбер, услуга, время | `select_related("client__user", "barber__user", "booking_service")` |
 | `/bookings/<id>/` | детали брони и товары с количеством | `select_related(...)` + `Prefetch("product_bookings", queryset=ProductBooking.objects.select_related("product"))` |
-| `/bookings/new/` | форма новой брони (заглушка) | шаблон |
+| `/bookings/new/` | форма нового бронирования с выбором товаров | `BookingService`, `Barber`; сохранение `Booking` и `ProductBooking` |
+| `/accounts/` | вход, выход, смена и сброс пароля (`django.contrib.auth.urls`) | `User` |
 
 На будущие визиты ссылается кнопка `View` в списке броней: адрес строится тегом `{% url %}` с `pk`
 текущей карточки. Несуществующий id даёт 404.
@@ -273,9 +300,9 @@ poetry run python src/manage.py shell -c "from booking_manager.models import Boo
 
 ## Ограничения и примечания
 
-- Тестов для ДЗ №4–№6 нет: задания их не требуют. Тесты ДЗ №3 остались в ветках `dev`/`main`.
-- `/services/` и `/bookings/new/` по-прежнему демонстрационные: данные берутся из `data.py`.
-  Остальные страницы работают с базой.
+- Тестов для ДЗ №4–№7 нет: задания их не требуют. Тесты ДЗ №3 остались в ветках `dev`/`main`.
+- `/services/` по-прежнему демонстрационная: данные берутся из `data.py`. `/bookings/new/`
+  создаёт реальное бронирование с товарами через формы. Остальные страницы работают с базой.
 - `seed_hw4` передаёт `visit_time` строками, поэтому при прогоне Django пишет
   `RuntimeWarning: ... received a naive datetime while time zone support is active`. На данные не
   влияет; лечится передачей aware-datetime.

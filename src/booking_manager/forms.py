@@ -3,7 +3,7 @@ from datetime import timedelta
 from django import forms
 from django.utils import timezone
 
-from booking_manager.models import Booking, BookingService
+from booking_manager.models import Booking, BookingService, ProductBooking
 
 
 class CommentForm(forms.Form):
@@ -80,3 +80,36 @@ class BookingServiceForm(forms.ModelForm):
         model = BookingService
         fields = ["name", "category", "price", "duration_minutes", "is_active", "description"]
         widgets = {"description": forms.Textarea(attrs={"cols": 40, "rows": 10})}
+
+
+class ProductBookingForm(forms.ModelForm):
+    def clean(self):
+        cleaned_data = super().clean()
+        product = cleaned_data.get("product")
+        quantity = cleaned_data.get("quantity")
+        if product is not None and quantity is None:
+            raise forms.ValidationError("Укажите количество товара.")
+        if product and quantity is not None and quantity <= 0:
+            raise forms.ValidationError("Количество должно быть положительным числом.")
+        if quantity and product:
+            if product.amount is None:
+                raise forms.ValidationError(
+                    "Извините, данный товар в настоящее время недоступен для заказа."
+                )
+            if quantity > product.amount:
+                raise forms.ValidationError("Данное количество товара недоступно для заказа.")
+        return cleaned_data
+
+    class Meta:
+        model = ProductBooking
+        fields = ["product", "quantity"]
+
+
+ProductBookingFormSet = forms.inlineformset_factory(
+    Booking,
+    ProductBooking,
+    form=ProductBookingForm,
+    extra=3,
+    fields=["product", "quantity"],
+    can_delete=True,
+)

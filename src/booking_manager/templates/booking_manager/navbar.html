@@ -18,12 +18,18 @@
         <li class="nav-item">
           <a class="nav-link" href="{% url 'booking_manager:bookings' %}">Bookings</a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'booking_manager:booking_new' %}">New Booking</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'login' %}">Login</a>
-        </li>
+        {% if user.is_authenticated %}
+            <li class="nav-item">
+            <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="nav-link">logout</button>
+            </form>
+            </li>
+        {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'login' %}">Login</a>
+            </li>
+        {% endif %}
       </ul>
     </div>
   </div>
